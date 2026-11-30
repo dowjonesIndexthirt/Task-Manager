@@ -11,6 +11,7 @@
 #include <QMessageBox>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QTimer>
@@ -23,7 +24,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(taskTimer, &QTimer::timeout, this, &MainWindow::refreshTaskInfo);
 
-    taskTimer->start(1000);
+    taskTimer->start(5000);
 
     auto *container = new QWidget(this);
     auto *layout = new QVBoxLayout(container);
@@ -42,7 +43,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto *buttonLayout = new QHBoxLayout;
     auto *showButton = new QPushButton(tr("Show selected task"), container);
-    auto *refreshButton = new QPushButton(tr("Refresh"), container);
     sortField = new QComboBox(container);
     sortField->addItem(tr("PID"));
     sortField->addItem(tr("User ID"));
@@ -55,10 +55,10 @@ MainWindow::MainWindow(QWidget *parent)
     sortOrder = new QComboBox(container);
     sortOrder->addItem(tr("Ascending"));
     sortOrder->addItem(tr("Descending"));
-    auto *sortButton = new QPushButton(tr("Sort"), container);
+    auto *sortButton = new QToolButton(container);
+    sortButton->setText(tr("Sort"));
 
     buttonLayout->addWidget(showButton);
-    buttonLayout->addWidget(refreshButton);
     buttonLayout->addWidget(sortField);
     buttonLayout->addWidget(sortOrder);
     buttonLayout->addWidget(sortButton);
@@ -69,8 +69,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(showButton, &QPushButton::clicked,
             this, &MainWindow::showSelectedTaskInfo);
-    connect(refreshButton, &QPushButton::clicked,
-            this, &MainWindow::refreshTaskInfo);
     connect(sortButton, &QPushButton::clicked,
             this, &MainWindow::sortTasks);
     connect(taskTable, &QTableWidget::cellDoubleClicked,
@@ -80,13 +78,13 @@ MainWindow::MainWindow(QWidget *parent)
     refreshTaskInfo();
 }
 
+MainWindow::~MainWindow() = default;
+
 void MainWindow::refreshTaskInfo()
 {
     manager.refresh();
     populateTaskTable();
 }
-
-void MainWindow::refreshTaskInfoPeriodically();
 
 void MainWindow::sortTasks()
 {

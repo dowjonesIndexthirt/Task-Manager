@@ -26,7 +26,8 @@ void configureQtPlatform()
 
 int main(int argc, char *argv[])
 {
-    QApplication app(argc, arv);
+    configureQtPlatform();
+    QApplication app(argc, argv);
 
     app.setStyleSheet(R"(
         QWidget {
@@ -35,9 +36,9 @@ int main(int argc, char *argv[])
         }
         
         QPushButton{
-            background-color: #000000
-            color: #000000:
-            border: 1px solid #ffffff:
+            background-color: #000000;
+            color: #ffffff;
+            border: 1px solid #ffffff;
             padding: 6px;
         }
         
@@ -64,8 +65,6 @@ int main(int argc, char *argv[])
             border: 1px solid #ffffff;
         }
     )");
-
-    configureQtPlatform();
 
     MainWindow window;
     window.show();

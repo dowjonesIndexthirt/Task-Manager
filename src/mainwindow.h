@@ -7,6 +7,7 @@
 
 class QTableWidget;
 class QComboBox;
+class QTimer;
 
 class MainWindow : public QMainWindow
 {
@@ -14,7 +15,7 @@ class MainWindow : public QMainWindow
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
-    ~MainWindow()
+    ~MainWindow();
 
 private slots:
     void showSelectedTaskInfo();
@@ -28,7 +29,7 @@ private:
     QTableWidget *taskTable = nullptr;
     QComboBox *sortField = nullptr;
     QComboBox *sortOrder = nullptr;
-    QTime *taskTimer;
+    QTimer *taskTimer = nullptr;
 };
 
 
