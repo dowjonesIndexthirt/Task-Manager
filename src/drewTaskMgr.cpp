@@ -29,6 +29,8 @@ void taskManager::refresh(){
         current.systemCpuTicks = procs[i].systemCpuTicks;
 
         current.threadCount = procs[i].threadCount;
+        current.cpuUsagePercent = procs[i].cpuUsagePercent;
+        current.ramUsagePercent = procs[i].ramUsagePercent;
 
         tasks.push_back(current);
     }
@@ -36,6 +38,35 @@ void taskManager::refresh(){
 
 const std::vector<task>& taskManager::getTasks() const {
     return tasks;
+}
+
+std::optional<task> taskManager::findTaskByPID(pid_t pid) const {
+    for (const auto& current : tasks) {
+        if (current.pid == pid) {
+            return current;
+        }
+    }
+    return std::nullopt;
+}
+// above 1% if yall think it should be more we can talk about it
+std::vector<task> taskManager::getCpuTasksAboveOnePercent() const {
+    std::vector<task> filtered;
+    for (const auto& current : tasks) {
+        if (current.cpuUsagePercent && *current.cpuUsagePercent > 1.0) {
+            filtered.push_back(current);
+        }
+    }
+    return filtered;
+}
+// above 1% if yall think it should be more we can talk about it
+std::vector<task> taskManager::getRamTasksAboveOnePercent() const {
+    std::vector<task> filtered;
+    for (const auto& current : tasks) {
+        if (current.ramUsagePercent && *current.ramUsagePercent > 1.0) {
+            filtered.push_back(current);
+        }
+    }
+    return filtered;
 }
 
 void taskManager::sortByPID(bool ascending){

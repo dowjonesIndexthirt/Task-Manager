@@ -8,6 +8,7 @@
 #include "procRead.hpp"
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,8 @@ struct task {
     std::uint64_t systemCpuTicks = 0;
 
     std::size_t threadCount = 0;
+    std::optional<double> cpuUsagePercent = std::nullopt;
+    std::optional<double> ramUsagePercent = std::nullopt;
 };
 
 class taskManager {
@@ -42,6 +45,9 @@ public:
 
     /* Let the frontend read the list without copying or changing it. */
     const std::vector<task>& getTasks() const;
+    std::optional<task> findTaskByPID(pid_t pid) const;
+    std::vector<task> getCpuTasksAboveOnePercent() const;
+    std::vector<task> getRamTasksAboveOnePercent() const;
 
     /* true = smallest first; false = largest first. */
     void sortByPID(bool ascending = true);
