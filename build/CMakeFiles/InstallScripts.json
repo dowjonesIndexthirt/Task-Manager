@@ -1,7 +1,7 @@
 {
 	"InstallScripts" : 
 	[
-		"/home/dom/School_projects/Task-Manager/build/cmake_install.cmake"
+		"/home/null/Projects/CS370-Proj-Final/build/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

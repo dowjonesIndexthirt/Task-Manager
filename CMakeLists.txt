@@ -25,6 +25,10 @@ add_executable(CS370
     src/procRead.hpp
     src/drewTaskMgr.hpp
     src/drewTaskMgr.cpp
+    src/etc.hpp
+    src/etc.cpp
+    src/sysInfo.hpp
+    src/sysInfo.cpp
 )
 
 target_link_libraries(CS370 PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
