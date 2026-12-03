@@ -1,0 +1,16 @@
+# ninja log v7
+24	1196	1796320711953300722	CS370_autogen/timestamp	8266abe0bd4f7acf
+24	1196	1796320711953300722	CS370_autogen/mocs_compilation.cpp	8266abe0bd4f7acf
+24	1196	1796320711953300722	/home/dom/School_projects/Task-Manager/build/CS370_autogen/timestamp	8266abe0bd4f7acf
+24	1196	1796320711953300722	/home/dom/School_projects/Task-Manager/build/CS370_autogen/mocs_compilation.cpp	8266abe0bd4f7acf
+1202	4329	1796320711981300650	CMakeFiles/CS370.dir/src/taskmanager.cpp.o	7ff8a3d68f4ef720
+1203	5202	1796320711982300647	CMakeFiles/CS370.dir/src/procRead.cpp.o	a3d8d9912a638e05
+1203	11227	1796320711984171347	CMakeFiles/CS370.dir/src/drewTaskMgr.cpp.o	28d5fd468513bd1d
+5	597	1796320820272044374	CS370_autogen/timestamp	8266abe0bd4f7acf
+5	597	1796320820272044374	CS370_autogen/mocs_compilation.cpp	8266abe0bd4f7acf
+5	597	1796320820272044374	/home/dom/School_projects/Task-Manager/build/CS370_autogen/timestamp	8266abe0bd4f7acf
+5	597	1796320820272044374	/home/dom/School_projects/Task-Manager/build/CS370_autogen/mocs_compilation.cpp	8266abe0bd4f7acf
+597	5206	1796320820301815903	CMakeFiles/CS370.dir/CS370_autogen/mocs_compilation.cpp.o	69799bd91d4b7a34
+598	5486	1796320820302044321	CMakeFiles/CS370.dir/src/main.cpp.o	612ad0828f628a26
+5206	11663	1796320824910036186	CMakeFiles/CS370.dir/src/mainwindow.cpp.o	c8e9df139b02d57e
+11664	12404	1796320831368530702	CS370	806a171f81388d5

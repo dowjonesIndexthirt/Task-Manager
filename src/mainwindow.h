@@ -7,6 +7,7 @@
 
 class QTableWidget;
 class QComboBox;
+class QLineEdit;
 class QTimer;
 class QStackedWidget; 
 
