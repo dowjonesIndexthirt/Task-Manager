@@ -2363,6 +2363,7 @@ CMakeFiles/CS370.dir/src/mainwindow.cpp.o
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QMainWindow
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QMessageBox
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QPushButton
+ /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QStackedWidget
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QTableWidget
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QTableWidgetItem
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QToolButton
@@ -2391,6 +2392,7 @@ CMakeFiles/CS370.dir/src/mainwindow.cpp.o
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qrubberband.h
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qsizepolicy.h
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qslider.h
+ /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstackedwidget.h
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstyle.h
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstyleoption.h
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtabbar.h

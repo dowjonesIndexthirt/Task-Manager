@@ -8,6 +8,7 @@
 class QTableWidget;
 class QComboBox;
 class QTimer;
+class QStackedWidget; 
 
 class MainWindow : public QMainWindow
 {
@@ -21,8 +22,10 @@ private slots:
     void showSelectedTaskInfo();
     void refreshTaskInfo();
     void sortTasks();
+    void searchTasks(); 
 
 private:
+    QStackedWidget *pages = nullptr; 
     void populateTaskTable();
 
     taskManager manager;
@@ -30,6 +33,9 @@ private:
     QComboBox *sortField = nullptr;
     QComboBox *sortOrder = nullptr;
     QTimer *taskTimer = nullptr;
+    QLineEdit *searchInput = nullptr; 
+
+
 };
 
 

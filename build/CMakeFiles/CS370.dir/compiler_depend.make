@@ -2358,6 +2358,7 @@ CMakeFiles/CS370.dir/src/mainwindow.cpp.o: /home/dom/School_projects/Task-Manage
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QMainWindow \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QMessageBox \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QPushButton \
+  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QStackedWidget \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QTableWidget \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QTableWidgetItem \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QToolButton \
@@ -2386,6 +2387,7 @@ CMakeFiles/CS370.dir/src/mainwindow.cpp.o: /home/dom/School_projects/Task-Manage
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qrubberband.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qsizepolicy.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qslider.h \
+  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstackedwidget.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstyle.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstyleoption.h \
   /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtabbar.h \
@@ -3188,6 +3190,8 @@ CMakeFiles/CS370.dir/src/mainwindow.cpp.o:
 
 /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qtablewidget.h:
 
+/usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstackedwidget.h:
+
 /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qmessagebox.h:
 
 /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qlayoutitem.h:
@@ -3625,6 +3629,8 @@ CMakeFiles/CS370.dir/src/main.cpp.o:
 /usr/include/stdint.h:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicSbomCommonGenerationHelpers.cmake:
+
+/usr/include/x86_64-linux-gnu/qt6/QtWidgets/QStackedWidget:
 
 /usr/include/c++/15/cmath:
 

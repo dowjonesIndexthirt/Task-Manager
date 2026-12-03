@@ -15,9 +15,11 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QTimer>
+#include <QStackedWidget>
+#include <QLineEdit>
+#include <QDebug>
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 {
     setWindowTitle(tr("Task Manager"));
     taskTimer = new QTimer(this);
@@ -28,6 +30,29 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto *container = new QWidget(this);
     auto *layout = new QVBoxLayout(container);
+
+    auto *viewLayout = new QHBoxLayout;
+    auto *buttonLayout = new QHBoxLayout;
+
+    auto *showButton = new QPushButton(tr("Show selected task"), container);
+    auto *view1 = new QPushButton(tr("All Processes"), container);
+    auto *view2 = new QPushButton(tr("Search"), container);
+
+    sortField = new QComboBox(container);
+    sortField->addItem(tr("PID"));
+    sortField->addItem(tr("User ID"));
+    sortField->addItem(tr("Name"));
+    sortField->addItem(tr("User CPU ticks"));
+    sortField->addItem(tr("System CPU ticks"));
+    sortField->addItem(tr("RAM (KB)"));
+    sortField->addItem(tr("Virtual memory (KB)"));
+
+    sortOrder = new QComboBox(container);
+    sortOrder->addItem(tr("Ascending"));
+    sortOrder->addItem(tr("Descending"));
+
+    auto *sortButton = new QToolButton(container);
+    sortButton->setText(tr("Sort"));
 
     taskTable = new QTableWidget(container);
     taskTable->setColumnCount(6);
@@ -41,38 +66,71 @@ MainWindow::MainWindow(QWidget *parent)
     taskTable->horizontalHeader()->setStretchLastSection(true);
     taskTable->setSortingEnabled(false);
 
-    auto *buttonLayout = new QHBoxLayout;
-    auto *showButton = new QPushButton(tr("Show selected task"), container);
-    sortField = new QComboBox(container);
-    sortField->addItem(tr("PID"));
-    sortField->addItem(tr("User ID"));
-    sortField->addItem(tr("Name"));
-    sortField->addItem(tr("User CPU ticks"));
-    sortField->addItem(tr("System CPU ticks"));
-    sortField->addItem(tr("RAM (KB)"));
-    sortField->addItem(tr("Virtual memory (KB)"));
+    // Top page-selection buttons
+    viewLayout->addWidget(view1);
+    viewLayout->addWidget(view2);
 
-    sortOrder = new QComboBox(container);
-    sortOrder->addItem(tr("Ascending"));
-    sortOrder->addItem(tr("Descending"));
-    auto *sortButton = new QToolButton(container);
-    sortButton->setText(tr("Sort"));
-
+    // Controls that belong to the All Processes page
     buttonLayout->addWidget(showButton);
     buttonLayout->addWidget(sortField);
     buttonLayout->addWidget(sortOrder);
     buttonLayout->addWidget(sortButton);
 
-    layout->addWidget(taskTable);
-    layout->addLayout(buttonLayout);
+    // Create the stacked pages
+    pages = new QStackedWidget(container);
+
+    // All Processes page
+    auto *allProcPage = new QWidget;
+    auto *allProcLayout = new QVBoxLayout(allProcPage);
+
+    allProcLayout->addLayout(buttonLayout);
+    allProcLayout->addWidget(taskTable);
+
+
+
+    // Search page
+    auto *searchPage = new QWidget;
+    auto *searchLayout = new QVBoxLayout(searchPage);
+
+    auto *searchLabel = new QLabel(tr("Search Process"), searchPage );
+    auto *searchInput = new QLineEdit(searchPage);
+    auto *searchButton = new QPushButton(tr("search")); 
+
+    searchInput->setPlaceholderText(tr("Enter a process name or PID"));
+
+    searchLayout->addWidget(searchLabel);
+    searchLayout->addWidget(searchInput);
+    searchLayout->addWidget(searchButton);
+    searchLayout->addStretch(); 
+
+    // Add pages to the stack
+    pages->addWidget(allProcPage);
+    pages->addWidget(searchPage);
+
+    // Main window layout
+    layout->addLayout(viewLayout);
+    layout->addWidget(pages);
+
     setCentralWidget(container);
 
+    connect(view1, &QPushButton::clicked, this, [this](){
+            pages->setCurrentIndex(0);
+    });
+    connect(view2, &QPushButton::clicked, this, [this]{
+        pages->setCurrentIndex(1);
+    });
     connect(showButton, &QPushButton::clicked,
-            this, &MainWindow::showSelectedTaskInfo);
+            this, &MainWindow::showSelectedTaskInfo
+    );
     connect(sortButton, &QPushButton::clicked,
-            this, &MainWindow::sortTasks);
+            this, &MainWindow::sortTasks
+    );
     connect(taskTable, &QTableWidget::cellDoubleClicked,
-            this, [this](int, int) { showSelectedTaskInfo(); });
+            this, [this](int, int) { showSelectedTaskInfo();
+    });
+    connect(searchButton, &QPushButton::clicked, this, [searchInput]() {
+        qDebug() << "Search Text: " << searchInput->text();
+    }); 
 
     resize(850, 520);
     refreshTaskInfo();
@@ -86,6 +144,10 @@ void MainWindow::refreshTaskInfo()
     populateTaskTable();
 }
 
+void MainWindow::searchTasks()
+{
+    QString searchText = searchInput->text(); 
+}
 void MainWindow::sortTasks()
 {
     const bool ascending = sortOrder->currentIndex() == 0;
@@ -144,8 +206,7 @@ void MainWindow::showSelectedTaskInfo()
     const auto &tasks = manager.getTasks();
 
     if (row < 0 || row >= static_cast<int>(tasks.size())) {
-        QMessageBox::information(this, tr("Task information"),
-                                 tr("Select a task first."));
+        QMessageBox::information(this, tr("Task information"), tr("Select a task first."));
         return;
     }
 
