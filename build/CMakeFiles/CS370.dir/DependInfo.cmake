@@ -9,14 +9,14 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "" "CS370_autogen/timestamp" "custom" "CS370_autogen/deps"
-  "/home/null/Projects/CS370-Proj-Final/build/CS370_autogen/mocs_compilation.cpp" "CMakeFiles/CS370.dir/CS370_autogen/mocs_compilation.cpp.o" "gcc" "CMakeFiles/CS370.dir/CS370_autogen/mocs_compilation.cpp.o.d"
-  "/home/null/Projects/CS370-Proj-Final/src/drewTaskMgr.cpp" "CMakeFiles/CS370.dir/src/drewTaskMgr.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/drewTaskMgr.cpp.o.d"
-  "/home/null/Projects/CS370-Proj-Final/src/etc.cpp" "CMakeFiles/CS370.dir/src/etc.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/etc.cpp.o.d"
-  "/home/null/Projects/CS370-Proj-Final/src/main.cpp" "CMakeFiles/CS370.dir/src/main.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/main.cpp.o.d"
-  "/home/null/Projects/CS370-Proj-Final/src/mainwindow.cpp" "CMakeFiles/CS370.dir/src/mainwindow.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/mainwindow.cpp.o.d"
-  "/home/null/Projects/CS370-Proj-Final/src/procRead.cpp" "CMakeFiles/CS370.dir/src/procRead.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/procRead.cpp.o.d"
-  "/home/null/Projects/CS370-Proj-Final/src/sysInfo.cpp" "CMakeFiles/CS370.dir/src/sysInfo.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/sysInfo.cpp.o.d"
-  "/home/null/Projects/CS370-Proj-Final/src/taskmanager.cpp" "CMakeFiles/CS370.dir/src/taskmanager.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/taskmanager.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/build/CS370_autogen/mocs_compilation.cpp" "CMakeFiles/CS370.dir/CS370_autogen/mocs_compilation.cpp.o" "gcc" "CMakeFiles/CS370.dir/CS370_autogen/mocs_compilation.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/src/drewTaskMgr.cpp" "CMakeFiles/CS370.dir/src/drewTaskMgr.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/drewTaskMgr.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/src/etc.cpp" "CMakeFiles/CS370.dir/src/etc.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/etc.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/src/main.cpp" "CMakeFiles/CS370.dir/src/main.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/main.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/src/mainwindow.cpp" "CMakeFiles/CS370.dir/src/mainwindow.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/mainwindow.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/src/procRead.cpp" "CMakeFiles/CS370.dir/src/procRead.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/procRead.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/src/sysInfo.cpp" "CMakeFiles/CS370.dir/src/sysInfo.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/sysInfo.cpp.o.d"
+  "/home/dom/School_projects/Task-Manager/src/taskmanager.cpp" "CMakeFiles/CS370.dir/src/taskmanager.cpp.o" "gcc" "CMakeFiles/CS370.dir/src/taskmanager.cpp.o.d"
   "" "CS370" "gcc" "CMakeFiles/CS370.dir/link.d"
   )
 

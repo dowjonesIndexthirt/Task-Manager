@@ -4,12 +4,18 @@
 #include <QMainWindow>
 
 #include "drewTaskMgr.hpp"
+#include "sysInfo.hpp"
+
+#include <unordered_map>
 
 class QTableWidget;
 class QComboBox;
 class QLineEdit;
 class QTimer;
 class QStackedWidget; 
+class QLabel;
+class QProgressBar;
+class ResourcePieChart;
 
 class MainWindow : public QMainWindow
 {
@@ -23,18 +29,35 @@ private slots:
     void showSelectedTaskInfo();
     void refreshTaskInfo();
     void sortTasks();
-    void searchTasks(); 
+    void searchTasks();
 
 private:
     QStackedWidget *pages = nullptr; 
     void populateTaskTable();
+    QWidget *createSystemDashboard();
+    void updateSystemDashboard();
+    void updateResourceCharts();
+    void applyCurrentSort();
 
     taskManager manager;
     QTableWidget *taskTable = nullptr;
     QComboBox *sortField = nullptr;
     QComboBox *sortOrder = nullptr;
     QTimer *taskTimer = nullptr;
-    QLineEdit *searchInput = nullptr; 
+    QLineEdit *searchInput = nullptr;
+
+    QLabel *cpuLabel = nullptr;
+    QLabel *memoryLabel = nullptr;
+
+    QProgressBar *cpuBar = nullptr;
+    QProgressBar *memoryBar = nullptr;
+
+    ResourcePieChart *cpuPieChart = nullptr;
+    ResourcePieChart *memoryPieChart = nullptr;
+
+    systemInfo previousSystemInfo;
+    bool hasPreviousSystemInfo = false;
+    std::unordered_map<pid_t, std::uint64_t> previousProcessCpuTicks;
 
 
 };

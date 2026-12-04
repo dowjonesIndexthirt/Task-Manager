@@ -32,6 +32,7 @@
 #define __FLT_EVAL_METHOD__ 0
 #define __cpp_binary_literals 201304L
 #define __FLT64_DECIMAL_DIG__ 17
+#define __CET__ 3
 #define __cpp_noexcept_function_type 201510L
 #define __GCC_ATOMIC_CHAR32_T_LOCK_FREE 2
 #define __cpp_variadic_templates 200704L
@@ -118,6 +119,7 @@
 #define __STDC_ISO_10646__ 201706L
 #define __DECIMAL_DIG__ 21
 #define __STDC_IEC_559_COMPLEX__ 1
+#define __FLT64_EPSILON__ 2.22044604925031308084726333618164062e-16F64
 #define __gnu_linux__ 1
 #define __INT16_MAX__ 0x7fff
 #define __FLT64_MIN_EXP__ (-1021)
@@ -128,7 +130,7 @@
 #define __FLT64_MANT_DIG__ 53
 #define __FLT64X_MANT_DIG__ 64
 #define __BFLT16_DIG__ 2
-#define __GNUC__ 16
+#define __GNUC__ 15
 #define __GXX_RTTI 1
 #define __pie__ 2
 #define __MMX__ 1
@@ -174,7 +176,7 @@
 #define __amd64 1
 #define __DEC64X_MAX__ 9.999999999999999999999999999999999E6144D64x
 #define __ATOMIC_HLE_ACQUIRE 65536
-#define __GNUG__ 16
+#define __GNUG__ 15
 #define __LONG_LONG_MAX__ 0x7fffffffffffffffLL
 #define __SIZEOF_SIZE_T__ 8
 #define __BFLT16_HAS_INFINITY__ 1
@@ -186,7 +188,7 @@
 #define __FLT32_MAX_EXP__ 128
 #define ABI_ID "ELF"
 #define __cpp_hex_float 201603L
-#define __GXX_ABI_VERSION 1021
+#define __GXX_ABI_VERSION 1020
 #define __FLT_MIN_EXP__ (-125)
 #define __GCC_HAVE_DWARF2_CFI_ASM 1
 #define __x86_64 1
@@ -219,7 +221,7 @@
 #define __DEC_EVAL_METHOD__ 2
 #define __FLT_MANT_DIG__ 24
 #define __LDBL_DECIMAL_DIG__ 21
-#define __VERSION__ "16.2.1 20260810"
+#define __VERSION__ "15.2.0"
 #define __UINT64_C(c) c ## UL
 #define __cpp_unicode_characters 201411L
 #define __DEC64X_MIN__ 1E-6143D64x
@@ -232,7 +234,6 @@
 #define __FLOAT_WORD_ORDER__ __ORDER_LITTLE_ENDIAN__
 #define SIZEOF_DPTR (sizeof(void*))
 #define __FLT32X_MIN_EXP__ (-1021)
-#define __cpp_inline_variables 201606L
 #define __STDC_IEC_60559_COMPLEX__ 201404L
 #define __cpp_aggregate_bases 201603L
 #define __BFLT16_MIN__ 1.17549435082228750796873653722224568e-38BF16
@@ -310,7 +311,6 @@
 #define __DEC64_MANT_DIG__ 16
 #define __FLT32_DENORM_MIN__ 1.40129846432481707092372958328991613e-45F32
 #define __SIG_ATOMIC_WIDTH__ 32
-#define __GCC_DESTRUCTIVE_SIZE 64
 #define __INT_LEAST64_TYPE__ long int
 #define __INT16_TYPE__ short int
 #define __INT_LEAST8_TYPE__ signed char
@@ -354,6 +354,7 @@
 #define __FLT32_HAS_INFINITY__ 1
 #define __FLT64X_MAX_EXP__ 16384
 #define __UINT_FAST64_TYPE__ long unsigned int
+#define __cpp_inline_variables 201606L
 #define __BFLT16_MIN_EXP__ (-125)
 #define __INT_MAX__ 0x7fffffff
 #define __linux__ 1
@@ -391,14 +392,13 @@
 #define __FLT64_MAX_EXP__ 1024
 #define __cpp_return_type_deduction 201304L
 #define __SIZEOF_WCHAR_T__ 4
-#define __GNUC_PATCHLEVEL__ 1
+#define __GNUC_PATCHLEVEL__ 0
 #define __FLT128_NORM_MAX__ 1.18973149535723176508575932662800702e+4932F128
 #define __FLT64_NORM_MAX__ 1.79769313486231570814527423731704357e+308F64
 #define __FLT128_HAS_QUIET_NAN__ 1
 #define __INTMAX_MAX__ 0x7fffffffffffffffL
 #define __INT_FAST8_TYPE__ signed char
 #define __FLT64X_MIN__ 3.36210314311209350626267781732175260e-4932F64x
-#define __FLT64_EPSILON__ 2.22044604925031308084726333618164062e-16F64
 #define __STDCPP_THREADS__ 1
 #define __BFLT16_HAS_DENORM__ 1
 #define __GNUC_STDC_INLINE__ 1
@@ -412,6 +412,7 @@
 #define __FLT32X_MAX__ 1.79769313486231570814527423731704357e+308F32x
 #define __DBL_NORM_MAX__ double(1.79769313486231570814527423731704357e+308L)
 #define __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__
+#define __GCC_DESTRUCTIVE_SIZE 64
 #define __INTMAX_WIDTH__ 64
 #define __cpp_runtime_arrays 198712L
 #define __FLT32_DIG__ 6

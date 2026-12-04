@@ -1,5 +1,5 @@
-/home/null/Projects/CS370-Proj-Final/build/CMakeFiles/CS370.dir
-/home/null/Projects/CS370-Proj-Final/build/CMakeFiles/edit_cache.dir
-/home/null/Projects/CS370-Proj-Final/build/CMakeFiles/rebuild_cache.dir
-/home/null/Projects/CS370-Proj-Final/build/CMakeFiles/CS370_autogen_timestamp_deps.dir
-/home/null/Projects/CS370-Proj-Final/build/CMakeFiles/CS370_autogen.dir
+/home/dom/School_projects/Task-Manager/build/CMakeFiles/CS370.dir
+/home/dom/School_projects/Task-Manager/build/CMakeFiles/edit_cache.dir
+/home/dom/School_projects/Task-Manager/build/CMakeFiles/rebuild_cache.dir
+/home/dom/School_projects/Task-Manager/build/CMakeFiles/CS370_autogen_timestamp_deps.dir
+/home/dom/School_projects/Task-Manager/build/CMakeFiles/CS370_autogen.dir
