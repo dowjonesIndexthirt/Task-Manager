@@ -15,6 +15,7 @@ class QTimer;
 class QStackedWidget; 
 class QLabel;
 class QProgressBar;
+class QTableWidget;
 class ResourcePieChart;
 
 class MainWindow : public QMainWindow
@@ -34,6 +35,7 @@ private slots:
 private:
     QStackedWidget *pages = nullptr; 
     void populateTaskTable();
+    void populateOpenedApplications();
     QWidget *createSystemDashboard();
     void updateSystemDashboard();
     void updateResourceCharts();
@@ -41,6 +43,8 @@ private:
 
     taskManager manager;
     QTableWidget *taskTable = nullptr;
+    QTableWidget *openedApplicationsTable = nullptr;
+    QTableWidget *searchResultsTable = nullptr;
     QComboBox *sortField = nullptr;
     QComboBox *sortOrder = nullptr;
     QTimer *taskTimer = nullptr;

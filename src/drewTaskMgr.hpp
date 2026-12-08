@@ -43,6 +43,9 @@ public:
     /* Let the frontend read the list without copying or changing it. */
     const std::vector<task>& getTasks() const;
 
+    /* Find processes by name, PID, command, or executable path. */
+    std::vector<task> find(const std::string &query) const;
+
     /* true = smallest first; false = largest first. */
     void sortByPID(bool ascending = true);
     void sortByUID(bool ascending = true);

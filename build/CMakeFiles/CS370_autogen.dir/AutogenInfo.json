@@ -10,7 +10,7 @@
 		"/usr/share/cmake-4.2/Modules/CMakeDetermineSystem.cmake",
 		"/usr/share/cmake-4.2/Modules/CMakeSystem.cmake.in",
 		"/home/dom/School_projects/Task-Manager/build/CMakeFiles/4.2.3/CMakeSystem.cmake",
-		"/usr/share/cmake-4.2/Modules/CMakeNinjaFindMake.cmake",
+		"/usr/share/cmake-4.2/Modules/CMakeUnixFindMake.cmake",
 		"/usr/share/cmake-4.2/Modules/CMakeSystemSpecificInitialize.cmake",
 		"/usr/share/cmake-4.2/Modules/Platform/Linux-Initialize.cmake",
 		"/usr/share/cmake-4.2/Modules/CMakeDetermineCXXCompiler.cmake",
@@ -90,8 +90,6 @@
 		"/usr/share/cmake-4.2/Modules/CMakeCXXCompilerABI.cpp",
 		"/usr/share/cmake-4.2/Modules/CMakeDetermineCompilerSupport.cmake",
 		"/usr/share/cmake-4.2/Modules/Internal/FeatureTesting.cmake",
-		"/usr/share/cmake-4.2/Modules/Compiler/GNU-CXX-CXXImportStd.cmake",
-		"/usr/share/cmake-4.2/Modules/Compiler/GNU-CXX-CXXImportStd.cmake",
 		"/usr/share/cmake-4.2/Modules/CMakeCXXCompiler.cmake.in",
 		"/home/dom/School_projects/Task-Manager/build/CMakeFiles/4.2.3/CMakeCXXCompiler.cmake",
 		"/usr/share/cmake-4.2/Modules/Internal/CMakeCXXLinkerInformation.cmake",
@@ -391,7 +389,7 @@
 	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
 	"INCLUDE_DIR" : "/home/dom/School_projects/Task-Manager/build/CS370_autogen/include",
 	"MOC_COMPILATION_FILE" : "/home/dom/School_projects/Task-Manager/build/CS370_autogen/mocs_compilation.cpp",
-	"MOC_DEFINITIONS" : [ "QT_CORE_LIB", "QT_GUI_LIB", "QT_WIDGETS_LIB" ],
+	"MOC_DEFINITIONS" : [ "QT_CORE_LIB", "QT_GUI_LIB", "QT_NO_DEBUG", "QT_WIDGETS_LIB" ],
 	"MOC_DEPEND_FILTERS" : 
 	[
 		[
@@ -427,7 +425,7 @@
 	"MOC_PATH_PREFIX" : false,
 	"MOC_PREDEFS_CMD" : 
 	[
-		"/usr/bin/g++",
+		"/usr/bin/c++",
 		"-std=gnu++17",
 		"-w",
 		"-dM",

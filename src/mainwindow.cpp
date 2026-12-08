@@ -28,7 +28,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
+#include <unistd.h>
 
 struct PieSlice
 {
@@ -81,11 +84,18 @@ protected:
         for (const PieSlice &slice : chartSlices) {
             boundary += std::max(0.0, slice.value) / total * 360.0;
             if (clockwiseFromTop <= boundary) {
-                QMessageBox::information(
-                    this, chartTitle,
-                    QStringLiteral("%1\nShare: %2%")
-                        .arg(slice.details)
-                        .arg(100.0 * slice.value / total, 0, 'f', 1));
+                QMessageBox detailsBox(QMessageBox::Information,
+                                       QString(),
+                                       QStringLiteral("%1\nShare: %2%")
+                                           .arg(slice.details)
+                                           .arg(100.0 * slice.value / total, 0, 'f', 1),
+                                       QMessageBox::Ok,
+                                       this);
+                // Keep long process names and chart headings from being
+                // squeezed or clipped in the automatically-sized dialog.
+                detailsBox.setMinimumWidth(460);
+                detailsBox.setMinimumHeight(180);
+                detailsBox.exec();
                 return;
             }
         }
@@ -173,6 +183,57 @@ QString processStateDescription(char state)
         return QObject::tr("Unknown process state.");
     }
 }
+
+bool isApplicationLauncher(const std::string &name)
+{
+    // These processes commonly launch applications but are not applications
+    // themselves. An application launched from one of them should remain in
+    // the list as a top-level application.
+    static const std::unordered_set<std::string> launchers = {
+        "bash", "dash", "fish", "sh", "zsh",
+        "systemd", "systemd --user", "gnome-shell", "plasmashell",
+        "xfce4-session", "mate-session", "cinnamon", "sway",
+        "wayfire", "lxsession", "startplasma-x11", "startplasma-wayland",
+        "xfce4-panel", "nautilus", "dolphin", "thunar",
+        "gnome-terminal-server", "konsole", "xterm"
+    };
+    return launchers.find(name) != launchers.end();
+}
+
+bool isBackgroundService(const std::string &name)
+{
+    static const std::unordered_set<std::string> services = {
+        "systemd", "sd-pam", "systemd-logind", "systemd-resolved", "systemd-timesyncd",
+        "dbus-daemon", "dbus-broker", "at-spi-bus-launcher", "at-spi2-registryd",
+        "dconf-service", "gpg-agent", "ssh-agent", "pipewire", "pipewire-pulse",
+        "pulseaudio", "wireplumber", "ibus-daemon", "fcitx5", "gvfsd",
+        "gvfsd-fuse", "gvfs-udisks2-volume-monitor", "tracker-miner-fs-3",
+        "tracker-extract-3"
+    };
+
+    if (services.find(name) != services.end())
+        return true;
+
+    // These helpers commonly have a suffix identifying a specific desktop
+    // session, but are still background services rather than opened apps.
+    return name.rfind("systemd-", 0) == 0 ||
+           name.rfind("gnome-", 0) == 0 ||
+           name.rfind("gsd-", 0) == 0 ||
+           name.rfind("gvfsd-", 0) == 0 ||
+           name.rfind("xdg-document-portal", 0) == 0 ||
+           name.rfind("xdg-permission-store", 0) == 0;
+}
+
+bool isApplicationSubprocess(const task &process,
+                             const std::unordered_map<pid_t, const task *> &byPid,
+                             uid_t currentUser)
+{
+    const auto parent = byPid.find(process.parentPiD);
+    if (parent == byPid.end() || parent->second->uid != currentUser)
+        return false;
+
+    return !isApplicationLauncher(parent->second->name);
+}
 }
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
@@ -193,6 +254,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     auto *showButton = new QPushButton(tr("Show selected task"), container);
     auto *view1 = new QPushButton(tr("All Processes"), container);
     auto *view2 = new QPushButton(tr("Search"), container);
+    auto *view3 = new QPushButton(tr("Opened Applications"), container);
 
     sortField = new QComboBox(container);
     sortField->addItem(tr("PID"));
@@ -237,10 +299,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         tr("Threads: smaller units of work inside a process. More threads can allow more work at once, but also use more resources."));
 
     // Top page-selection buttons
+    viewLayout->addWidget(view3);
     viewLayout->addWidget(view1);
     viewLayout->addWidget(view2);
 
-    // Controls that belong to the All Processes page
+    // Controls used by the Opened Applications page.
     buttonLayout->addWidget(showButton);
     buttonLayout->addWidget(sortField);
     buttonLayout->addWidget(sortOrder);
@@ -253,7 +316,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     auto *allProcPage = new QWidget;
     auto *allProcLayout = new QVBoxLayout(allProcPage);
 
-    allProcLayout->addLayout(buttonLayout);
     allProcLayout->addWidget(taskTable);
 
 
@@ -268,14 +330,56 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
     searchInput->setPlaceholderText(tr("Enter a process name or PID"));
 
+    searchResultsTable = new QTableWidget(searchPage);
+    searchResultsTable->setColumnCount(6);
+    searchResultsTable->setHorizontalHeaderLabels({
+        tr("PID"), tr("Name"), tr("State"), tr("RAM (KB)"),
+        tr("Virtual (KB)"), tr("Threads")
+    });
+    searchResultsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    searchResultsTable->setSelectionMode(QAbstractItemView::SingleSelection);
+    searchResultsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    searchResultsTable->horizontalHeader()->setStretchLastSection(true);
+    searchResultsTable->setSortingEnabled(false);
+
     searchLayout->addWidget(searchLabel);
     searchLayout->addWidget(searchInput);
     searchLayout->addWidget(searchButton);
-    searchLayout->addStretch(); 
+    searchLayout->addWidget(searchResultsTable);
+
+    // Opened Applications page. Processes owned by the logged-in user are
+    // shown here so this view is distinct from the complete process list.
+    auto *openedApplicationsPage = new QWidget;
+    auto *openedApplicationsLayout = new QVBoxLayout(openedApplicationsPage);
+    auto *openedApplicationsLabel = new QLabel(
+        tr("Applications currently opened by the logged-in user"),
+        openedApplicationsPage);
+    openedApplicationsLabel->setWordWrap(true);
+
+    openedApplicationsTable = new QTableWidget(openedApplicationsPage);
+    openedApplicationsTable->setColumnCount(5);
+    openedApplicationsTable->setHorizontalHeaderLabels({
+        tr("Application"), tr("PID"), tr("Command"), tr("State"),
+        tr("RAM (KB)")
+    });
+    openedApplicationsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    openedApplicationsTable->setSelectionMode(QAbstractItemView::SingleSelection);
+    openedApplicationsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    openedApplicationsTable->horizontalHeader()->setStretchLastSection(true);
+    openedApplicationsTable->setSortingEnabled(false);
+    openedApplicationsTable->horizontalHeaderItem(0)->setToolTip(
+        tr("The name of an application process owned by the logged-in user."));
+    openedApplicationsTable->horizontalHeaderItem(2)->setToolTip(
+        tr("The command used to open the application."));
+
+    openedApplicationsLayout->addWidget(openedApplicationsLabel);
+    openedApplicationsLayout->addLayout(buttonLayout);
+    openedApplicationsLayout->addWidget(openedApplicationsTable);
 
     // Add pages to the stack
     pages->addWidget(allProcPage);
     pages->addWidget(searchPage);
+    pages->addWidget(openedApplicationsPage);
 
     // Main window layout
     layout->addLayout(viewLayout);
@@ -293,6 +397,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     connect(view2, &QPushButton::clicked, this, [this]{
         pages->setCurrentIndex(1);
     });
+    connect(view3, &QPushButton::clicked, this, [this]{
+        pages->setCurrentIndex(2);
+    });
     connect(showButton, &QPushButton::clicked,
             this, &MainWindow::showSelectedTaskInfo
     );
@@ -302,10 +409,16 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     connect(taskTable, &QTableWidget::cellDoubleClicked,
             this, [this](int, int) { showSelectedTaskInfo();
     });
+    connect(openedApplicationsTable, &QTableWidget::cellDoubleClicked,
+            this, [this](int, int) { showSelectedTaskInfo();
+    });
     connect(searchButton, &QPushButton::clicked,
+            this, &MainWindow::searchTasks);
+    connect(searchInput, &QLineEdit::returnPressed,
             this, &MainWindow::searchTasks);
 
     resize(850, 520);
+    pages->setCurrentIndex(2);
     refreshTaskInfo();
 }
 
@@ -316,14 +429,40 @@ void MainWindow::refreshTaskInfo()
     manager.refresh();
     applyCurrentSort();
     populateTaskTable();
+    populateOpenedApplications();
     updateSystemDashboard();
     updateResourceCharts();
 }
 
 void MainWindow::searchTasks()
 {
-    const QString searchText = searchInput->text();
-    qDebug() << "Search Text:" << searchText;
+    const QString searchText = searchInput->text().trimmed();
+    const std::vector<task> matches = manager.find(searchText.toStdString());
+    searchResultsTable->setRowCount(0);
+
+    for (const task &process : matches) {
+        const int row = searchResultsTable->rowCount();
+        searchResultsTable->insertRow(row);
+
+        searchResultsTable->setItem(row, 0,
+                                    new QTableWidgetItem(QString::number(process.pid)));
+        searchResultsTable->setItem(
+            row, 1, new QTableWidgetItem(QString::fromStdString(process.name)));
+        searchResultsTable->setItem(
+            row, 2,
+            new QTableWidgetItem(QString(QChar::fromLatin1(process.state))));
+        searchResultsTable->setItem(
+            row, 3,
+            new QTableWidgetItem(QString::number(process.residentMemKB)));
+        searchResultsTable->setItem(
+            row, 4,
+            new QTableWidgetItem(QString::number(process.virtMemKB)));
+        searchResultsTable->setItem(
+            row, 5,
+            new QTableWidgetItem(QString::number(process.threadCount)));
+    }
+
+    searchResultsTable->resizeColumnsToContents();
 }
 
 QWidget *MainWindow::createSystemDashboard()
@@ -546,9 +685,69 @@ void MainWindow::populateTaskTable()
     taskTable->resizeColumnsToContents();
 }
 
+void MainWindow::populateOpenedApplications()
+{
+    if (openedApplicationsTable == nullptr)
+        return;
+
+    const auto &tasks = manager.getTasks();
+    const auto currentUser = getuid();
+    openedApplicationsTable->setRowCount(0);
+
+    std::unordered_map<pid_t, const task *> tasksByPid;
+    for (const task &process : tasks)
+        tasksByPid.emplace(process.pid, &process);
+
+    for (const task &process : tasks) {
+        if (process.uid != currentUser ||
+            isBackgroundService(process.name) ||
+            isApplicationSubprocess(process, tasksByPid, currentUser))
+            continue;
+
+        const int row = openedApplicationsTable->rowCount();
+        openedApplicationsTable->insertRow(row);
+
+        const QString application = QString::fromStdString(process.name);
+        const QString command = QString::fromStdString(process.command);
+        auto *applicationItem = new QTableWidgetItem(application);
+        applicationItem->setToolTip(application);
+        openedApplicationsTable->setItem(row, 0, applicationItem);
+
+        auto *pidItem = new QTableWidgetItem(QString::number(process.pid));
+        openedApplicationsTable->setItem(row, 1, pidItem);
+
+        auto *commandItem = new QTableWidgetItem(command.isEmpty()
+                                                     ? tr("Unknown")
+                                                     : command);
+        commandItem->setToolTip(command);
+        openedApplicationsTable->setItem(row, 2, commandItem);
+
+        auto *stateItem = new QTableWidgetItem(
+            QString(QChar::fromLatin1(process.state)));
+        stateItem->setToolTip(processStateDescription(process.state));
+        openedApplicationsTable->setItem(row, 3, stateItem);
+
+        openedApplicationsTable->setItem(
+            row, 4, new QTableWidgetItem(QString::number(process.residentMemKB)));
+    }
+
+    openedApplicationsTable->resizeColumnsToContents();
+    // Keep long executable names from pushing the useful process details off
+    // screen. QTableWidget will render text that does not fit with an ellipsis;
+    // the complete name remains available in the item's tooltip.
+    openedApplicationsTable->setColumnWidth(0, 180);
+    openedApplicationsTable->setColumnWidth(1, 75);
+    openedApplicationsTable->setColumnWidth(2, 260);
+    openedApplicationsTable->setColumnWidth(3, 70);
+    openedApplicationsTable->setColumnWidth(4, 90);
+}
+
 void MainWindow::showSelectedTaskInfo()
 {
-    const int row = taskTable->currentRow();
+    QTableWidget *selectedTable = pages->currentIndex() == 2
+                                      ? openedApplicationsTable
+                                      : taskTable;
+    const int row = selectedTable->currentRow();
     const auto &tasks = manager.getTasks();
 
     if (row < 0 || row >= static_cast<int>(tasks.size())) {
@@ -556,25 +755,82 @@ void MainWindow::showSelectedTaskInfo()
         return;
     }
 
-    const task &process = tasks[static_cast<std::size_t>(row)];
+    bool foundProcess = false;
+    task selectedProcess;
+
+    // The applications table is filtered, so its row number does not match
+    // the row number in the complete process list. Use the displayed PID to
+    // locate the original task instead.
+    const int pidColumn = selectedTable == openedApplicationsTable ? 1 : 0;
+    const auto *pidItem = selectedTable->item(row, pidColumn);
+    if (pidItem != nullptr) {
+        bool pidIsValid = false;
+        const pid_t selectedPid = pidItem->text().toInt(&pidIsValid);
+        if (pidIsValid) {
+            for (const task &candidate : tasks) {
+                if (candidate.pid == selectedPid) {
+                    selectedProcess = candidate;
+                    foundProcess = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!foundProcess) {
+        QMessageBox::information(this, tr("Task information"),
+                                 tr("The selected task is no longer running."));
+        return;
+    }
+
+    const task &process = selectedProcess;
     QDialog dialog(this);
     dialog.setWindowTitle(tr("Task information"));
     dialog.setModal(true);
 
     auto *layout = new QVBoxLayout(&dialog);
     auto *form = new QFormLayout;
-    form->addRow(tr("PID:"), new QLabel(QString::number(process.pid)));
-    form->addRow(tr("Parent PID:"), new QLabel(QString::number(process.parentPiD)));
-    form->addRow(tr("User ID:"), new QLabel(QString::number(process.uid)));
-    form->addRow(tr("Name:"), new QLabel(QString::fromStdString(process.name)));
-    form->addRow(tr("Command:"), new QLabel(QString::fromStdString(process.command)));
-    form->addRow(tr("Executable:"), new QLabel(QString::fromStdString(process.exec)));
-    form->addRow(tr("State:"), new QLabel(QString(QChar::fromLatin1(process.state))));
-    form->addRow(tr("User CPU ticks:"), new QLabel(QString::number(process.userCpuTicks)));
-    form->addRow(tr("System CPU ticks:"), new QLabel(QString::number(process.systemCpuTicks)));
-    form->addRow(tr("Resident memory (KB):"), new QLabel(QString::number(process.residentMemKB)));
-    form->addRow(tr("Virtual memory (KB):"), new QLabel(QString::number(process.virtMemKB)));
-    form->addRow(tr("Threads:"), new QLabel(QString::number(process.threadCount)));
+    const auto addInfoRow = [form](const QString &label,
+                                   const QString &value,
+                                   const QString &description,
+                                   bool compact = false) {
+        auto *labelWidget = new QLabel(label);
+        labelWidget->setToolTip(description);
+
+        auto *valueLabel = new QLabel;
+        const QString displayedValue = compact
+                                           ? QFontMetrics(valueLabel->font())
+                                                 .elidedText(value, Qt::ElideRight, 420)
+                                           : value;
+        valueLabel->setText(displayedValue);
+        valueLabel->setToolTip(value + QStringLiteral("\n") + description);
+        form->addRow(labelWidget, valueLabel);
+    };
+
+    addInfoRow(tr("PID:"), QString::number(process.pid),
+               tr("The unique process ID assigned to this running program."));
+    addInfoRow(tr("Parent PID:"), QString::number(process.parentPiD),
+               tr("The process ID of the program that started this process."));
+    addInfoRow(tr("User ID:"), QString::number(process.uid),
+               tr("The user account that owns this process."));
+    addInfoRow(tr("Name:"), QString::fromStdString(process.name),
+               tr("The program or process name."), true);
+    addInfoRow(tr("Command:"), QString::fromStdString(process.command),
+               tr("The full command and arguments used to start the process."), true);
+    addInfoRow(tr("Executable:"), QString::fromStdString(process.exec),
+               tr("The path to the executable file running this process."), true);
+    addInfoRow(tr("State:"), QString(QChar::fromLatin1(process.state)),
+               processStateDescription(process.state));
+    addInfoRow(tr("User CPU ticks:"), QString::number(process.userCpuTicks),
+               tr("CPU time spent running the process in user space."));
+    addInfoRow(tr("System CPU ticks:"), QString::number(process.systemCpuTicks),
+               tr("CPU time spent running the process in the operating system."));
+    addInfoRow(tr("Resident memory (KB):"), QString::number(process.residentMemKB),
+               tr("Physical RAM currently being used by this process."));
+    addInfoRow(tr("Virtual memory (KB):"), QString::number(process.virtMemKB),
+               tr("Virtual address space reserved by this process."));
+    addInfoRow(tr("Threads:"), QString::number(process.threadCount),
+               tr("The number of threads working inside this process."));
     layout->addLayout(form);
 
     auto *closeButton = new QPushButton(tr("Close"));

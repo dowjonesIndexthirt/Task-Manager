@@ -1,6 +1,18 @@
 #include "drewTaskMgr.hpp"
 
 #include <algorithm>
+#include <cctype>
+
+namespace {
+std::string lowerCase(std::string value)
+{
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char character) {
+                       return static_cast<char>(std::tolower(character));
+                   });
+    return value;
+}
+}
 
 void taskManager::refresh(){
     /* procRead opens and reads the /proc files for the processes. */
@@ -36,6 +48,27 @@ void taskManager::refresh(){
 
 const std::vector<task>& taskManager::getTasks() const {
     return tasks;
+}
+
+std::vector<task> taskManager::find(const std::string &query) const
+{
+    const std::string searchText = lowerCase(query);
+    std::vector<task> matches;
+
+    if (searchText.empty())
+        return matches;
+
+    for (const task &current : tasks) {
+        const std::string pid = std::to_string(current.pid);
+        if (lowerCase(current.name).find(searchText) != std::string::npos ||
+            pid.find(searchText) != std::string::npos ||
+            lowerCase(current.command).find(searchText) != std::string::npos ||
+            lowerCase(current.exec).find(searchText) != std::string::npos) {
+            matches.push_back(current);
+        }
+    }
+
+    return matches;
 }
 
 void taskManager::sortByPID(bool ascending){
